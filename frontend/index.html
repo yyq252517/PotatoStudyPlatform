@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-cn">
+
+<head>
+  <meta charset="UTF-8" />
+  <!-- <link rel="icon" type="image/svg+xml" href="/vite.svg" /> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Potato Study Platform</title>
+
+  <script>
+    const isDark = localStorage.getItem("theme") || "light"
+    if (isDark === "dark") {
+      document.documentElement.classList.add("mdui-theme-dark")
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Two+Tone" rel="stylesheet">
+
+</head>
+
+<body style="margin: 0;">
+
+  <div id="top-bar"></div>
+
+  <div id="app"></div>
+
+
+
+  <div id="dialog"></div>
+
+
+  <!-- <script>
+    document.getElementById("new-question-dialog").open = true
+  </script> -->
+
+  <script type="module" src="/src/main.ts"></script>
+
+</body>
+
+</html>

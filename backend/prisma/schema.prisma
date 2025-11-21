@@ -1,0 +1,107 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model User {
+  id                Int         @id @default(autoincrement())
+  name              String      @unique
+  hashedPassword    String
+  type              String
+  messageSent       Message[]   @relation(name: "from")
+  messageRecv       Message[]   @relation(name: "to")
+  notification      Notification[]
+  submitRecord      SubmitRecord[]
+  ownedLesson       Lesson[]    @relation(name: "owns")
+  participateLesson Student[]    
+}
+
+model Lesson {
+  id                Int         @id @default(autoincrement())
+  name              String
+  chapter           Chapter[]
+  homework          Homework[]
+  description       String?     @db.Text
+  cover             String?
+  notification      Notification[]
+  owner             User        @relation(name: "owns", fields: [ownerId], references: [id])
+  ownerId           Int
+  student           Student[]   
+}
+
+model Student {
+  student           User        @relation(fields: [studentId], references: [id])
+  studentId         Int
+  lesson            Lesson      @relation(fields: [lessonId], references: [id])
+  lessonId          Int
+
+  @@id([studentId, lessonId])
+}
+
+model Chapter {
+  id                Int         @id @default(autoincrement())
+  name              String      @db.Text
+  content           String      @db.Text
+  lesson            Lesson      @relation(fields: [lessonId], references: [id])
+  lessonId          Int           
+}
+
+model Homework {
+  id                Int         @id @default(autoincrement())
+  content           String?     @db.Text
+  problem           Problem[]
+  lesson            Lesson      @relation(fields: [lessonId], references: [id])
+  lessonId          Int
+  result            SubmitRecord[]
+  time              DateTime    @default(now())
+}
+
+model SubmitRecord {
+  id                Int         @id @default(autoincrement())
+  content           String      @db.Text
+  homework          Homework    @relation(fields: [homeworkId], references: [id])
+  homeworkId        Int
+  user              User        @relation(fields: [userId], references: [id])
+  userId            Int
+}
+
+model Problem {
+  id                Int         @id @default(autoincrement())
+  type              String
+  option            String
+  question          String      @db.Text
+  homework          Homework    @relation(fields: [homeworkId], references: [id])
+  homeworkId        Int
+  analysis          String      @db.Text
+}
+
+model Message {
+  id                Int         @id @default(autoincrement())
+  content           String      @db.Text
+  time              DateTime    @default(now())
+  fromUser          User        @relation(name: "from", fields: [fromUserId], references: [id])
+  fromUserId        Int
+  toUser            User        @relation(name: "to", fields: [toUserId], references: [id])
+  toUserId          Int            
+}
+
+model Notification {
+  id                Int         @id @default(autoincrement())
+  content           String      @db.Text
+  time              DateTime    @default(now())
+  author            User        @relation(fields: [authorId], references: [id])
+  authorId          Int
+  domain            Lesson?     @relation(fields: [domainId], references: [id])
+  domainId          Int?
+}
